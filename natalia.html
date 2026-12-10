@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Таксі Наталі</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#1a1a2e;display:flex;justify-content:center;align-items:center;min-height:100vh}
+#game{position:relative;width:850px;height:520px;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);background:linear-gradient(to bottom,#6dd5fa 0%,#fff 62%,#555 62%,#3a3a3a 100%)}
+.sun{position:absolute;top:30px;right:50px;width:70px;height:70px;background:#ffd700;border-radius:50%;box-shadow:0 0 30px #ffd700}
+.buildings{position:absolute;bottom:38%;width:100%;height:180px;display:flex;align-items:flex-end;justify-content:space-around;opacity:.7}
+.b{background:#8fa3b8;border-radius:6px 6px 0 0}
+.sidewalk{position:absolute;bottom:32%;width:100%;height:32px;background:#b0b5b9;border-top:3px solid #8c9296;border-bottom:4px solid #707578}
+.road{position:absolute;bottom:15%;width:200%;height:8px;background:repeating-linear-gradient(to right,#fff 0,#fff 50px,transparent 50px,transparent 100px)}
+.drive-road{animation:moveRoad .7s linear infinite}
+@keyframes moveRoad{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+#house{position:absolute;bottom:38%;right:-250px;width:200px;height:190px;transition:right 2.2s ease-out;z-index:2}
+#car{position:absolute;bottom:16%;left:150px;width:260px;height:115px;z-index:5;transition:left 2s ease-in-out}
+.bounce{animation:bnc .25s infinite alternate}
+@keyframes bnc{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+#natalia{position:absolute;bottom:31%;left:75px;width:85px;height:165px;z-index:6;transition:opacity .4s}
+#client{position:absolute;bottom:31%;right:-100px;width:75px;height:145px;z-index:6;transition:right 1.5s ease-out,opacity .4s}
+#bubble{position:absolute;bottom:61%;left:390px;background:#fff;padding:12px 22px;border-radius:20px;font-size:20px;font-weight:bold;color:#222;box-shadow:0 5px 15px rgba(0,0,0,.25);display:none;z-index:10}
+#bubble::after{content:'';position:absolute;bottom:-10px;left:25px;border-width:10px 10px 0;border-style:solid;border-color:#fff transparent}
+#top-ui{position:absolute;top:25px;width:100%;display:flex;flex-direction:column;align-items:center;z-index:25}
+#status{background:rgba(0,0,0,.7);color:#fff;padding:10px 25px;border-radius:30px;font-size:20px;margin-bottom:15px;display:none}
+#choices{display:none;gap:20px}
+#start-screen,#end-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;color:#fff}
+#start-screen{background:rgba(0,0,0,.45);z-index:30}
+#end-screen{background:rgba(0,0,0,.85);z-index:40;display:none}
+h1{font-size:36px;text-shadow:0 4px 10px rgba(0,0,0,.8);margin-bottom:25px}
+h2{font-size:42px;margin-bottom:15px}
+p{font-size:20px;margin-bottom:25px;color:#ddd}
+.btn{padding:14px 38px;font-size:22px;font-weight:bold;border:none;border-radius:50px;cursor:pointer;box-shadow:0 6px 15px rgba(0,0,0,.35);transition:transform .15s}
+.btn:hover{transform:scale(1.07)}
+.yes{background:#2ecc71;color:#fff}
+.no{background:#e74c3c;color:#fff}
+.rst{background:#f1c40f;color:#222}
+</style>
+</head>
+<body>
+<div id="game">
+<div class="sun"></div>
+<div class="buildings">
+<div class="b" style="width:90px;height:130px"></div>
+<div class="b" style="width:110px;height:170px"></div>
+<div class="b" style="width:80px;height:110px"></div>
+<div class="b" style="width:120px;height:150px"></div>
+</div>
+<div id="house"><svg viewBox="0 0 200 190" width="200" height="190"><rect x="20" y="70" width="160" height="120" fill="#f39c12" stroke="#d35400" stroke-width="3"/><polygon points="10,70 100,15 190,70" fill="#c0392b"/><rect x="82" y="125" width="36" height="65" fill="#6e2c00"/><rect x="38" y="95" width="32" height="32" fill="#85c1e9" stroke="#fff" stroke-width="3"/><rect x="130" y="95" width="32" height="32" fill="#85c1e9" stroke="#fff" stroke-width="3"/></svg></div>
+<div class="sidewalk"></div>
+<div class="road" id="road"></div>
+
+<div id="natalia"><svg viewBox="0 0 100 190" width="85" height="165">
+<path d="M24,38 Q12,85 20,118 L80,118 Q88,85 76,38 Z" fill="#b5652a"/>
+<rect x="34" y="115" width="13" height="60" rx="5" fill="#2b547e"/>
+<rect x="53" y="115" width="13" height="60" rx="5" fill="#2b547e"/>
+<rect x="30" y="170" width="18" height="10" rx="4" fill="#fff"/>
+<rect x="52" y="170" width="18" height="10" rx="4" fill="#fff"/>
+<path d="M28,62 L72,62 L76,118 L24,118 Z" fill="#181818"/>
+<line x1="50" y1="62" x2="50" y2="118" stroke="#555" stroke-width="2"/>
+<rect x="17" y="65" width="11" height="45" rx="5" fill="#181818"/>
+<rect x="72" y="65" width="11" height="45" rx="5" fill="#181818"/>
+<circle cx="50" cy="40" r="20" fill="#ffe0bd"/>
+<path d="M30,38 Q30,18 50,18 Q70,18 70,38 Q62,25 50,28 Q38,25 30,38 Z" fill="#b5652a"/>
+<circle cx="43" cy="39" r="3" fill="#2ecc71"/>
+<circle cx="57" cy="39" r="3" fill="#2ecc71"/>
+<path d="M44,48 Q50,53 56,48" stroke="#c0392b" stroke-width="2" fill="none"/>
+</svg></div>
+
+<div id="car"><svg viewBox="0 0 260 115" width="260" height="115">
+<rect x="105" y="10" width="45" height="14" rx="3" fill="#f1c40f" stroke="#222" stroke-width="2"/>
+<text x="113" y="21" font-size="10" font-weight="bold" fill="#000">TAXI</text>
+<path d="M55,52 L80,24 L175,24 L205,52 Z" fill="#7f8c8d"/>
+<polygon points="84,28 124,28 124,50 64,50" fill="#aed6f1"/>
+<polygon points="131,28 171,28 193,50 131,50" fill="#aed6f1"/>
+<rect x="15" y="50" width="230" height="40" rx="12" fill="#95a5a6"/>
+<rect x="233" y="58" width="10" height="12" rx="3" fill="#fff9c4"/>
+<circle cx="65" cy="90" r="19" fill="#222"/><circle cx="65" cy="90" r="9" fill="#bdc3c7"/>
+<circle cx="195" cy="90" r="19" fill="#222"/><circle cx="195" cy="90" r="9" fill="#bdc3c7"/>
+</svg></div>
+
+<div id="client"><svg viewBox="0 0 90 170" width="75" height="145">
+<rect x="30" y="105" width="12" height="50" rx="4" fill="#34495e"/>
+<rect x="48" y="105" width="12" height="50" rx="4" fill="#34495e"/>
+<rect x="25" y="55" width="40" height="52" rx="8" fill="#3498db"/>
+<circle cx="45" cy="35" r="18" fill="#ffe0bd"/>
+<path d="M27,32 Q27,14 45,14 Q63,14 63,32 Z" fill="#4a2c11"/>
+<circle cx="39" cy="34" r="2.5" fill="#222"/><circle cx="51" cy="34" r="2.5" fill="#222"/>
+</svg></div>
+
+<div id="bubble">Підвезете?</div>
+
+<div id="top-ui">
+<div id="status">Хлопчик питає Наталю:</div>
+<div id="choices">
+<button class="btn yes" onclick="yesChoice()">Так!</button>
+<button class="btn no" onclick="noChoice()">Ні!</button>
+</div>
+</div>
+
+<div id="start-screen">
+<h1>Поможемо Наталі довезти клієнта?</h1>
+<button class="btn yes" onclick="startGame()">Так!</button>
+</div>
+
+<div id="end-screen">
+<h2 id="end-title">Гра провалена!</h2>
+<p id="end-desc"></p>
+<button class="btn rst" onclick="resetGame()">Грати ще раз</button>
+</div>
+</div>
+
+<script>
+const startScr=document.getElementById('start-screen'),client=document.getElementById('client'),natalia=document.getElementById('natalia'),car=document.getElementById('car'),bubble=document.getElementById('bubble'),choices=document.getElementById('choices'),status=document.getElementById('status'),road=document.getElementById('road'),house=document.getElementById('house'),endScr=document.getElementById('end-screen'),endT=document.getElementById('end-title'),endD=document.getElementById('end-desc');
+
+function startGame(){
+startScr.style.display='none';
+setTimeout(()=>{client.style.right='360px'},200);
+setTimeout(()=>{bubble.style.display='block';status.style.display='block';status.innerText='Хлопчик питає Наталю:';choices.style.display='flex'},1800);
+}
+function noChoice(){
+choices.style.display='none';bubble.style.display='none';status.style.display='none';
+endT.innerText='Гра провалена!';endT.style.color='#e74c3c';endD.innerText='Наталя відмовила клієнту.';
+endScr.style.display='flex';
+}
+function yesChoice(){
+choices.style.display='none';bubble.style.display='none';status.innerText='Наталя везе клієнта додому...';
+natalia.style.opacity='0';client.style.opacity='0';
+setTimeout(()=>{car.classList.add('bounce');road.classList.add('drive-road')},400);
+setTimeout(()=>{house.style.right='60px'},1800);
+setTimeout(()=>{car.style.left='430px'},2300);
+setTimeout(()=>{
+car.classList.remove('bounce');road.classList.remove('drive-road');status.innerText='Приїхали!';
+client.style.transition='none';client.style.right='140px';
+setTimeout(()=>{client.style.transition='opacity .5s';client.style.opacity='1';bubble.innerText='Дякую, Наталю!';bubble.style.left='610px';bubble.style.display='block'},100);
+},4400);
+setTimeout(()=>{
+endT.innerText='Перемога!';endT.style.color='#2ecc71';endD.innerText='Наталя успішно довезла клієнта до його дому!';
+endScr.style.display='flex';
+},6000);
+}
+function resetGame(){
+endScr.style.display='none';status.style.display='none';bubble.style.display='none';bubble.innerText='Підвезете?';bubble.style.left='390px';
+natalia.style.opacity='1';client.style.transition='right 1.5s ease-out,opacity .4s';client.style.opacity='1';client.style.right='-100px';
+car.style.left='150px';car.classList.remove('bounce');road.classList.remove('drive-road');house.style.right='-250px';
+startScr.style.display='flex';
+}
+</script>
+</body>
+</html>
